@@ -105,7 +105,7 @@ body.open .row{opacity:1;transform:none;transition-delay:calc(var(--i)*40ms + 90
 body.open #bar::before{opacity:1}
 #kbi::before{content:"";position:absolute;left:12%;right:12%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent)}
 #rows{transition:opacity .25s,transform .45s var(--ease)}
-.k{transition:transform .18s var(--ease),background .18s,box-shadow .25s;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 0 rgba(0,0,0,.3)}
+.k{transition:transform .32s cubic-bezier(.34,1.7,.64,1),background .25s,box-shadow .35s;box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 1px 0 rgba(0,0,0,.3)}
 .k.dn{box-shadow:inset 0 0 0 1px rgba(170,196,245,.55),0 0 20px rgba(120,150,255,.4)}
 #pv{transition:opacity .08s,transform .22s cubic-bezier(.34,1.56,.64,1)}
 #alt{transition:opacity .1s,transform .26s cubic-bezier(.34,1.56,.64,1)}
@@ -160,6 +160,46 @@ body.open #bar::before{opacity:1}
 #ed{position:absolute;right:6px;width:110px;height:46px;border:2px solid rgba(255,255,255,.75);border-radius:24px;display:grid;place-items:center;transition:opacity .25s,transform .3s var(--ease)}
 #ed svg{width:26px;height:26px}
 #kb.edit #ed{opacity:0;pointer-events:none;transform:scale(.8)}
+/* v3 : détails */
+@property --mx{syntax:"<length>";inherits:false;initial-value:30px}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+#bar{transition:box-shadow .5s var(--ease),transform .55s cubic-bezier(.34,1.56,.64,1),--mx .45s var(--ease)}
+body #bar:active{transform:scale(1.025,.97)}
+#bar::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .6s;background:conic-gradient(from var(--a),transparent 0 55%,rgba(190,215,255,.95) 78%,transparent 92%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body.open #bar::after{opacity:1;animation:spin 6s linear infinite}
+@keyframes spin{to{--a:360deg}}
+body::after{content:"";position:fixed;inset:auto 0 0;height:55%;pointer-events:none;background:linear-gradient(transparent,rgba(5,6,20,.6));opacity:0;transition:opacity .6s}
+body.open::after{opacity:1}
+#kb{transition:transform .38s cubic-bezier(.5,0,.9,.4)}
+body.open #kb{transition:transform .65s cubic-bezier(.16,1,.3,1)}
+#kbi{transform:scale(.95);transform-origin:50% 100%;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+body.open #kbi{transform:none}
+body.open .row{transition-delay:0s}
+@keyframes kin{from{opacity:0;transform:translateY(18px) scale(.84)}}
+body.open .k{animation:kin .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms + 140ms)}
+body.open .k:nth-child(even){animation-delay:calc(var(--i,0)*45ms + 190ms)}
+#rows.out .k{opacity:0;transform:translateY(-10px) scale(.9);transition:opacity .11s,transform .11s}
+#alt::before{content:"";position:absolute;left:6px;top:6px;width:46px;height:56px;border-radius:15px;background:var(--acc);transform:translateX(calc(var(--ai,0)*48px));transition:transform .24s cubic-bezier(.34,1.45,.64,1)}
+.a{position:relative;transition:transform .25s cubic-bezier(.34,1.56,.64,1),color .15s}
+@keyframes ain{from{opacity:0;transform:translateY(10px) scale(.8)}}
+#alt.on .a{animation:ain .32s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(var(--n,0)*24ms)}
+#alt .a.on{background:none;color:var(--accInk);transform:translateY(-4px) scale(1.14)}
+main::before{content:"";position:absolute;left:0;right:0;top:0;height:260px;pointer-events:none;filter:blur(26px);opacity:0;transition:opacity .7s;background:radial-gradient(calc(30% + var(--b1,0)*25%) 80% at 22% 35%,rgba(255,80,90,.6),transparent 70%),radial-gradient(calc(26% + var(--b2,0)*25%) 80% at 52% 25%,rgba(255,210,80,.5),transparent 70%),radial-gradient(calc(32% + var(--b3,0)*25%) 80% at 80% 40%,rgba(70,130,255,.65),transparent 70%)}
+body.vox main::before{opacity:calc(.3 + var(--lv,0)*.7);transition:opacity .1s}
+.wv{position:absolute;inset:0;transform-origin:50% 100%;transform:scale(.2,.3);opacity:0;transition:transform .55s cubic-bezier(.6,0,.3,1),opacity .5s .05s}
+#kb.vox .wv{transform:none;opacity:1;transition:transform .9s cubic-bezier(.2,1.25,.3,1),opacity .4s}
+#vo{transition:opacity .35s .25s,transform .55s var(--ease)}
+#kb.vox #vo{transition:opacity .3s,transform .55s var(--ease)}
+@keyframes bye{35%{filter:brightness(2) saturate(1.5)}}
+#vo.bye .wv{animation:bye .55s}
+@keyframes br{50%{transform:scaleX(1.12)}}
+.g1{animation:br 2.6s ease-in-out infinite}
+.g2{background-image:radial-gradient(calc(22% + var(--b1,0)*22%) 100% at 28% 100%,#ff4b4b,transparent 70%),radial-gradient(calc(22% + var(--b2,0)*22%) 100% at 52% 100%,#ffd34d,transparent 70%),radial-gradient(calc(26% + var(--b3,0)*22%) 100% at 76% 100%,#3f86ff,transparent 70%),radial-gradient(calc(18% + var(--b2,0)*16%) 100% at 92% 100%,#46d37a,transparent 70%)}
+#menu,#pg{overscroll-behavior-x:contain}
+.pa{opacity:calc(1 - var(--o,0)*.55);transform:scale(calc(1 - var(--o,0)*.05))}
+.pl{translate:calc(var(--d,0)*(36px + var(--j,0)*12px)) 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#dt{position:relative}
+#dt::after{content:"";position:absolute;left:0;top:0;height:12px;width:calc(12px + var(--s,0)*16px);border-radius:6px;background:#d8dae0;transform:translateX(calc(var(--p,0)*24px))}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -189,7 +229,7 @@ body.open #bar::before{opacity:1}
     </div>
     <div id="rows"></div>
     <div id="menu"><p id="mh">Appuyer de manière prolongée et faire glisser pour personnaliser</p><div id="pg"></div><div class="mb"><div id="dt"></div><div id="ed" data-i="pe"></div></div></div>
-    <div id="vo"><div class="tb" id="vx" data-i="x"></div><div class="tb" id="vd" data-i="dn"></div><div class="tb" id="vk" data-i="ck"></div><i class="gl g1"></i><i class="gl g2"></i><i class="dots"></i><i class="edge"></i></div>
+    <div id="vo"><div class="tb" id="vx" data-i="x"></div><div class="tb" id="vd" data-i="dn"></div><div class="tb" id="vk" data-i="ck"></div><div class="wv"><i class="gl g1"></i><i class="gl g2"></i><i class="dots"></i><i class="edge"></i></div></div>
     <div id="pv"></div>
     <div id="alt"></div>
   </div>
@@ -249,6 +289,7 @@ function render(){
  kb.classList.toggle('typing',!!val);
  inn.style.transform=`translateX(${-Math.max(0,inn.offsetWidth-fld.clientWidth+2)}px)`;
  caret.style.animation='none';void caret.offsetWidth;caret.style.animation='';
+ bar.style.setProperty('--mx',caret.getBoundingClientRect().left-bar.getBoundingClientRect().left+'px');
  const w=(val.match(/\S*$/)||[''])[0],n=norm(w);
  const a=w?[w,...WORDS.filter(x=>x!==w&&norm(x).startsWith(n)).slice(0,2)]:[];
  kb.querySelectorAll('.sugs div').forEach((d,i)=>{d.textContent=d.dataset.w=a[i]||''});
@@ -280,7 +321,7 @@ function cap(){
 }
 function act(c,l){
  if(c==='sh'){const n=Date.now();sh=sh===0?1:sh===2?0:(n-lastSh<320?2:0);lastSh=n;cap()}
- else if(c==='sym'){sym=!sym;build()}
+ else if(c==='sym'){rows.classList.add('out');setTimeout(()=>{sym=!sym;build();rows.classList.remove('out')},120)}
  else if(c==='sp')type(' ');
  else if(c==='go')search();
  else if(c==='gl'){}
@@ -296,11 +337,11 @@ function showPv(el){
 }
 function showAlt(st){
  const c=st.c,up=sh>0&&st.l,a=[...ALT[c]];
- alt.innerHTML=a.map(x=>`<div class="a">${up&&x!=='ß'?x.toUpperCase():x}</div>`).join('');
+ alt.innerHTML=a.map((x,n)=>`<div class="a" style="--n:${n}">${up&&x!=='ß'?x.toUpperCase():x}</div>`).join('');
  const b=st.el.getBoundingClientRect(),p=kbi.getBoundingClientRect(),w=a.length*48+12;
- alt.style.left=Math.max(4,Math.min(p.width-w-4,b.left-p.left+b.width/2-w/2))+'px';
+ const l=Math.max(4,Math.min(p.width-w-4,b.left-p.left+b.width/2-w/2));alt.style.left=l+'px';alt.style.transformOrigin=(b.left-p.left+b.width/2-l)+'px 100%';
  alt.style.top=b.top-p.top-72+'px';
- alt.children[0].classList.add('on');alt.classList.add('on');pv.classList.remove('on');st.alt=1;st.i=0;buzz(14);
+ alt.children[0].classList.add('on');alt.classList.add('on');pv.classList.remove('on');st.alt=1;st.i=0;alt.style.setProperty('--ai',0);buzz(14);
 }
 kb.addEventListener('pointerdown',e=>{
  const el=e.target.closest('.k');
@@ -315,7 +356,7 @@ kb.addEventListener('pointermove',e=>{
  const st=P.get(e.pointerId);if(!st||!st.alt)return;
  let best=0,d=1e9;
  [...alt.children].forEach((c,i)=>{const r=c.getBoundingClientRect(),x=Math.abs(e.clientX-r.left-r.width/2);if(x<d){d=x;best=i}});
- if(best!==st.i){alt.children[st.i].classList.remove('on');alt.children[best].classList.add('on');st.i=best;buzz(5)}
+ if(best!==st.i){alt.children[st.i].classList.remove('on');alt.children[best].classList.add('on');st.i=best;alt.style.setProperty('--ai',best);buzz(5)}
 });
 const end=(e,ok)=>{
  const st=P.get(e.pointerId);if(!st)return;
@@ -359,7 +400,7 @@ gb.innerHTML=['gr','x','ck'].map((n,i)=>S(n).replace('<svg','<svg class="s'+(i+1
 const PG=[[['set','Paramètres',1],['pal','Thème',1],['one','Une seule main libre'],['txt','Modification de texte',1],['tr','Traduction'],['fl','Flottant']],[['dic','Dictée vocale',1],['sel','Sélection',1],['stk','Autocollant',1],['gl','Langues'],['scan','Scanner',1],['plus','Plus']],[['em','Emoji',1],['cl','Presse-papiers'],['mg','Réécriture'],['mc','Dictée']]];
 pg.innerHTML=PG.map(p=>`<div class="pa">${p.map(([i,l,c],j)=>`<div class="pl" style="--j:${j}"><span class="pi">${S(i)}</span><b>${l}</b>${c?`<span class="cv">${S('ch')}</span>`:''}</div>`).join('')}</div>`).join('');
 dt.innerHTML=PG.map(()=>'<i></i>').join('');
-const dots=()=>[...dt.children].forEach((d,i)=>d.classList.toggle('on',i===Math.round(pg.scrollLeft/(pg.clientWidth||1))));
+const dots=()=>{const p=pg.scrollLeft/(pg.clientWidth||1),f=p-Math.floor(p);dt.style.setProperty('--p',p.toFixed(3));dt.style.setProperty('--s',Math.sin(Math.PI*f).toFixed(3));[...pg.children].forEach((a,i)=>{const d=i-p;a.style.setProperty('--d',d.toFixed(3));a.style.setProperty('--o',Math.min(1,Math.abs(d)).toFixed(3))})};
 pg.addEventListener('scroll',dots,{passive:true});
 gb.addEventListener('click',()=>{
  if(kb.classList.contains('edit'))kb.classList.remove('edit');
@@ -376,18 +417,21 @@ pg.addEventListener('click',e=>{
 });
 
 /* micro : bande d’écoute colorée */
-let vox=0,lv=0,ms,ac,an,buf,rec,raf,base='';
+let vox=0,lv=0,ms,ac,an,buf,rec,raf,base='',bl=[0,0,0];
+const mn=$('main'),sv=(k,v)=>{vo.style.setProperty(k,v);mn.style.setProperty(k,v)};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function tick(t){
  if(!vox)return;
- let l;
- if(an){an.getByteFrequencyData(buf);let s=0;for(let i=0;i<24;i++)s+=buf[i];l=Math.min(1,s/24/90)}
- else l=.35+.35*Math.sin(t/230)*Math.sin(t/970+1);
- lv+=(l-lv)*.16;vo.style.setProperty('--lv',lv.toFixed(3));raf=requestAnimationFrame(tick);
+ let l,b=[0,0,0];
+ if(an){an.getByteFrequencyData(buf);const g=(a,z)=>{let s=0;for(let i=a;i<z;i++)s+=buf[i];return Math.min(1,s/(z-a)/110)};b=[g(1,5),g(5,14),g(14,40)];l=Math.max(...b)}
+ else{l=.35+.35*Math.sin(t/230)*Math.sin(t/970+1);b=[Math.sin(t/310),Math.sin(t/190+2),Math.sin(t/260+4)].map(x=>(.5+.5*x)*l*1.4)}
+ lv+=(l-lv)*(l>lv?.35:.1);
+ bl=bl.map((x,i)=>x+(b[i]-x)*(b[i]>x?.4:.1));
+ sv('--lv',lv.toFixed(3));bl.forEach((x,i)=>sv('--b'+(i+1),x.toFixed(3)));raf=requestAnimationFrame(tick);
 }
 async function voiceOn(){
  if(vox)return;vox=1;lv=0;base=val;
- kb.classList.remove('menu','edit');kb.classList.add('vox');buzz([10,30,10]);
+ kb.classList.remove('menu','edit');kb.classList.add('vox');B.classList.add('vox');buzz([10,30,10]);
  raf=requestAnimationFrame(tick);
  try{
   const s=await navigator.mediaDevices.getUserMedia({audio:true});ms=s;
@@ -404,11 +448,11 @@ async function voiceOn(){
 }
 function voiceOff(){
  if(!vox&&!ms)return;
- vox=0;cancelAnimationFrame(raf);kb.classList.remove('vox');
+ vox=0;cancelAnimationFrame(raf);kb.classList.remove('vox');B.classList.remove('vox');vo.classList.add('bye');setTimeout(()=>vo.classList.remove('bye'),600);
  try{if(rec){rec.onend=null;rec.stop()}}catch(_){}rec=0;
  if(ms)ms.getTracks().forEach(t=>t.stop());ms=0;
  try{ac&&ac.close()}catch(_){}ac=an=0;
- setTimeout(()=>{if(!vox)vo.style.setProperty('--lv',0)},400);
+ setTimeout(()=>{if(!vox)['--lv','--b1','--b2','--b3'].forEach(k=>sv(k,0))},700);
 }
 $('.mic').addEventListener('click',voiceOn);
 $('#vx').addEventListener('click',()=>{voiceOff();val=base;render()});
