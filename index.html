@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glass Keyboard</title>
+<meta name="theme-color" content="#090a15">
 <style>
 :root{--bg:#090a15;--ink:#f2f4fb;--mute:rgba(242,244,251,.5);--key:#3a3b3f;--kb:rgba(27,28,31,.94);--acc:#aac4f5;--accInk:#0b2a6b;--ease:cubic-bezier(.22,1,.36,1);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -297,6 +298,30 @@ body #bar:active{transform:scale(.985)}
 .wv::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.32) 50%,transparent 70%);transform:translateX(-120%)}
 #kb.vox .wv::after{animation:sw .85s .08s cubic-bezier(.4,0,.2,1)}
 @keyframes sw{to{transform:translateX(120%)}}
+/* v7 : verre liquide du menu, déformations, adaptation */
+@property --sk{syntax:"<number>";inherits:true;initial-value:0}
+#pg{transition:border-color .3s,--sk .5s cubic-bezier(.22,1,.36,1)}
+.pa{transform:scale(calc(1 - var(--o,0)*.05)) skewX(calc(var(--sk,0)*1deg))}
+.pl{position:relative;overflow:hidden;font-size:clamp(15px,4.7vw,19px);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03)),var(--key);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.18);transition:opacity .22s,transform .5s cubic-bezier(.34,1.4,.64,1),background .15s}
+.pl::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.22),transparent 65%)}
+.pl:active::after{opacity:1;transition-duration:.08s}
+#kb.menu .pl:active{transform:scale(.955,.93);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),#505157;transition-delay:0s}
+@keyframes jig{from{rotate:-.7deg}to{rotate:.7deg}}
+#kb.edit .pl{animation:jig .3s ease-in-out infinite alternate;animation-delay:calc(var(--j)*-41ms)}
+#kb.edit .pl.pop{animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+#mh{transform:translateY(-8px);transition:max-height .4s var(--ease),opacity .3s,margin .4s,transform .45s var(--ease)}
+#kb.edit #mh{transform:none}
+#menu.warp{filter:url(#warp)}
+.k.dn{transform:scale(.95,.91)}
+@media (hover:hover){.k:not(.fl):hover{background:#43444a}}
+.g2{transform-origin:50% 100%;transform:scaleY(calc(1 + var(--lv,0)*.25))}
+.edge{transform:scaleX(calc(.88 + var(--lv,0)*.12))}
+@media (max-width:370px){.k b{font-size:23px}.pl{padding:0 12px;gap:8px;font-size:16px}.pi{width:24px;height:24px}.cv{width:18px;height:18px}#bar{height:58px;gap:9px;padding:0 16px}#field,#go{font-size:18px}.sugs div{font-size:18px}.tools .tb{flex-basis:44px}#kb.edit .slot{flex-basis:44px}}
+@media (max-height:620px){.k{height:clamp(40px,8.6dvh,52px)}.row{margin-bottom:6px}}
+@media (min-width:700px){#bar{height:68px}}
+/* v8 : physique du placement */
+.tools [data-t]{transition:translate .38s cubic-bezier(.34,1.56,.64,1),transform .12s,background .12s}
+.ghost{box-shadow:0 20px 44px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);transition:width .32s cubic-bezier(.22,1,.36,1),height .32s cubic-bezier(.22,1,.36,1),padding .32s cubic-bezier(.22,1,.36,1),gap .32s,background .2s,rotate .3s cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -512,28 +537,51 @@ kb.addEventListener('pointermove',e=>{
   const g=document.createElement('div');g.className='ghost'+(dr.tb?' ic':'');
   g.innerHTML=`<span class="pi">${ico(dr.id)}</span><b>${IT[dr.id][0]}</b>`;
   g.style.setProperty('--pw',(dr.tb?(pg.querySelector('.pl')||{offsetWidth:170}).offsetWidth:dr.r.width)+'px');
-  document.body.append(g);dr.g=g;dr.el.style.opacity='.25';buzz(12);
+  document.body.append(g);dr.g=g;dr.el.style.cssText+=';opacity:.25;transform:scale(.55);transition:transform .35s '+SP+',opacity .2s';buzz(12);
  }
  dr.g.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%) scale(1.06)`;
+ const vx=e.clientX-(dr.lx??e.clientX);dr.lx=e.clientX;
+ dr.g.style.rotate=Math.max(-12,Math.min(12,vx*1.1))+'deg';clearTimeout(dr.rt);dr.rt=setTimeout(()=>{if(dr&&dr.g)dr.g.style.rotate='0deg'},70);
  const ov=inR(e,tl,16);tl.classList.toggle('drop',ov);dr.g.classList.toggle('ic',ov&&(dr.tb||TB.length<5));
+ if(ov&&(dr.tb||TB.length<5)){
+  const kids=[...tl.children].filter(c=>c.dataset.t&&c.dataset.t!==dr.id),i=insIdx(e,dr.id);
+  kids.forEach((c,j)=>{c.style.translate=j>=i?'15px 0':'-15px 0'});
+ }else clr();
 });
+const SP=CSS.supports('animation-timing-function','linear(0,1)')?'linear(0,.18 3.6%,.67 10.6%,1.02 18%,1.12 24%,1.07 32%,1 42%,.98 52%,1.003 66%,1)':'cubic-bezier(.34,1.56,.64,1)';
+function insIdx(e,id){
+ const kids=[...tl.children].filter(c=>c.dataset.t&&c.dataset.t!==id);
+ const i=kids.findIndex(c=>{const r=c.getBoundingClientRect();return e.clientX<r.left+r.width/2});
+ return i<0?kids.length:i;
+}
+function clr(){tl.querySelectorAll('[data-t]').forEach(c=>{c.style.translate=''})}
+function land(el,gr,cont,sel){
+ if(!el)return;
+ const b=el.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+ el.animate([{transform:`translate(${gr.left+gr.width/2-cx}px,${gr.top+gr.height/2-cy}px) scale(1.12)`},{transform:'none'}],{duration:640,easing:SP});
+ cont.querySelectorAll(sel).forEach(n=>{
+  if(n===el)return;
+  const r=n.getBoundingClientRect(),d=Math.hypot(r.left+r.width/2-cx,r.top+r.height/2-cy);
+  n.animate([{transform:'none'},{transform:'scale(1.09) rotate(-3deg)',offset:.25},{transform:'scale(.96) rotate(2.4deg)',offset:.55},{transform:'scale(1.02) rotate(-1deg)',offset:.8},{transform:'none'}],{duration:560,delay:Math.min(200,d*.45),easing:'ease-out',composite:'add'});
+ });
+}
 function endDrag(e,ok){
  if(!dr||e.pointerId!==dr.pid)return;
  const d=dr;dr=null;tl.classList.remove('drop');
  if(!d.g)return;
- d.g.style.transition='opacity .18s,transform .18s';d.g.style.opacity='0';d.g.style.transform+=' scale(.7)';setTimeout(()=>d.g.remove(),200);
- const over=ok&&inR(e,tl,12);let add=0;
+ const gr=d.g.getBoundingClientRect();d.g.remove();clr();
+ const over=ok&&inR(e,tl,16);
  if(over){
   if(d.tb){
    const kids=[...tl.children].filter(c=>c.dataset.t&&c.dataset.t!==d.id);
    let i=kids.findIndex(c=>{const r=c.getBoundingClientRect();return e.clientX<r.left+r.width/2});
    if(i<0)i=kids.length;TB=TB.filter(x=>x!==d.id);TB.splice(i,0,d.id);
-  }else if(TB.length<5){TB.push(d.id);add=1}
+  }else if(TB.length<5)TB.splice(insIdx(e,d.id),0,d.id);
   else{tl.classList.remove('no');void tl.offsetWidth;tl.classList.add('no');buzz([20,40,20])}
  }else if(ok&&d.tb&&inR(e,pw,0))TB=TB.filter(x=>x!==d.id);
  drawTools();drawGrid();
- if(add){const n=tl.querySelector('[data-t="'+d.id+'"]');n&&n.classList.add('pop')}
- if(d.tb&&!TB.includes(d.id)){const n=pg.querySelector('[data-t="'+d.id+'"]');n&&n.classList.add('pop')}
+ const inTb=TB.includes(d.id),el=(inTb?tl:pg).querySelector('[data-t="'+d.id+'"]');
+ land(el,gr,inTb?tl:pg,inTb?'[data-t]':'.pl');
  buzz(10);
 }
 kb.addEventListener('pointerup',e=>endDrag(e,1));
@@ -578,12 +626,15 @@ function drawGrid(){
  pg.innerHTML=P6.map(p=>`<div class="pa">${p.map((id,j)=>`<div class="pl" data-t="${id}" style="--j:${j}"><span class="pi">${ico(id)}</span><b>${IT[id][0]}</b>${IT[id][1]?`<span class="cv">${S('ch')}</span>`:''}</div>`).join('')}</div>`).join('');
  dt.innerHTML=P6.map(()=>'<i></i>').join('');pg.scrollLeft=sl;dots();flip(pg,'.pl',o);
 }
-const dots=()=>{const p=pg.scrollLeft/(pg.clientWidth||1),f=p-Math.floor(p);dt.style.setProperty('--p',p.toFixed(3));dt.style.setProperty('--s',Math.sin(Math.PI*f).toFixed(3));[...pg.children].forEach((a,i)=>{const d=i-p;a.style.setProperty('--d',d.toFixed(3));a.style.setProperty('--o',Math.min(1,Math.abs(d)).toFixed(3))})};
+let lp=0,skT=0;
+const dots=()=>{const p=pg.scrollLeft/(pg.clientWidth||1),f=p-Math.floor(p);pg.style.setProperty('--sk',Math.max(-7,Math.min(7,(lp-p)*90)).toFixed(2));lp=p;clearTimeout(skT);skT=setTimeout(()=>pg.style.setProperty('--sk',0),70);dt.style.setProperty('--p',p.toFixed(3));dt.style.setProperty('--s',Math.sin(Math.PI*f).toFixed(3));[...pg.children].forEach((a,i)=>{const d=i-p;a.style.setProperty('--d',d.toFixed(3));a.style.setProperty('--o',Math.min(1,Math.abs(d)).toFixed(3))})};
 pg.addEventListener('scroll',dots,{passive:true});drawTools();drawGrid();
+pg.addEventListener('pointerdown',e=>{const p=e.target.closest('.pl');if(!p)return;const r=p.getBoundingClientRect();p.style.setProperty('--px',e.clientX-r.left+'px');p.style.setProperty('--py',e.clientY-r.top+'px')});
+dt.addEventListener('click',e=>{const i=[...dt.children].indexOf(e.target);if(i>=0){pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'});buzz(6)}});
 gb.addEventListener('click',()=>{
  if(kb.classList.contains('edit'))kb.classList.remove('edit');
  else if(kb.classList.contains('menu'))kb.classList.remove('menu');
- else{voiceOff();kb.classList.add('menu');dots()}
+ else{voiceOff();kb.classList.add('menu');dots();const m=$('#menu');warp(20,0,520,()=>m.classList.remove('warp'),m)}
 });
 $('#ed').addEventListener('click',()=>kb.classList.add('edit'));
 const TH=[['#3a3b3f','#aac4f5'],['#34384f','#8fb0ff'],['#44354f','#e0a8ff'],['#2f4036','#9fe3b4']];let ti=0;
@@ -598,10 +649,10 @@ pg.addEventListener('click',e=>{
 let vox=0,lv=0,ms,ac,an,buf,rec,raf,base='',bl=[0,0,0];
 const mn=$('main'),sv=(k,v)=>{vo.style.setProperty(k,v);mn.style.setProperty(k,v)};
 const dmap=$('#dm');let wr=0;
-function warp(a,b,ms,done){
- cancelAnimationFrame(wr);vo.classList.add('warp');const t0=performance.now();
- const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);dmap.setAttribute('scale',(a+(b-a)*e).toFixed(1));if(k<1)wr=requestAnimationFrame(f);else done()};
- wr=requestAnimationFrame(f);
+function warp(a,b,ms,done,el=vo){
+ cancelAnimationFrame(el._w);el.classList.add('warp');const t0=performance.now();
+ const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);dmap.setAttribute('scale',(a+(b-a)*e).toFixed(1));if(k<1)el._w=requestAnimationFrame(f);else done()};
+ el._w=requestAnimationFrame(f);
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function tick(t){
